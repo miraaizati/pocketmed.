@@ -1,0 +1,63 @@
+alert("Js Connected");
+
+let cart = [];
+
+function addToCart(name, price) {
+  const existing = cart.find(item => item.name === name);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ name, price, qty: 1 });
+  }
+  renderCart();
+}
+
+function renderCart() {
+  const cartUl = document.getElementById("cart");
+  const totalSpan = document.getElementById("total");
+  cartUl.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    const li = document.createElement("li");
+    li.innerHTML = ${item.name} x${item.qty} - RM ${(item.price * item.qty).toFixed(2)}
+      <button onclick="changeQty('${item.name}',-1)">-</button>
+      <button onclick="changeQty('${item.name}',1)">+</button>
+      <button onclick="removeItem('${item.name}')">❌</button>;
+    cartUl.appendChild(li);
+  });
+
+  totalSpan.innerText = total.toFixed(2);
+}
+
+function changeQty(name, delta) {
+  const item = cart.find(i => i.name === name);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeItem(name);
+  renderCart();
+}
+
+function removeItem(name) {
+  cart = cart.filter(i => i.name !== name);
+  renderCart();
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Cart kosong!");
+    return;
+  }
+
+  const payment = document.getElementById("payment").value;
+  let message = "Order PocketMed:\n";
+  cart.forEach(item => {
+    message += ${item.name} x${item.qty} = RM ${(item.price*item.qty).toFixed(2)}\n;
+  });
+  message += Shipping: RM 5.00\n;
+  message += Total: RM ${(parseFloat(document.getElementById("total").innerText)+5).toFixed(2)}\n;
+  message += Payment Method: ${payment};
+
+  alert(message);
+}
